@@ -18,6 +18,12 @@ SEEDS = {
 }
 DEMO_SPLITS = ('train', 'heldout')
 TEACHER = 'forage_care'
+OUTCOME_FIELDS = ('independent', 'parent_alive_at_independence', 'posthumous_independence',
+                  'parent_alive', 'pup_alive', 'care_ticks', 'attended_ticks',
+                  'parent_feeds', 'pup_feeds', 'parent_at_risk_ticks', 'pup_at_risk_ticks',
+                  'parent_adult_decisions', 'pup_adult_decisions', 'adult_decisions',
+                  'parent_death_tick', 'pup_death_tick', 'independence_tick',
+                  'outcome_followup_ticks', 'absorbing_ticks')
 
 
 def panel(split):
@@ -93,10 +99,12 @@ def collect(split):
     worlds, records, indices = [], [], []
     for i, (seed, condition) in enumerate(panel(split)):
         episode = rollout(task, teacher, seed, condition)
+        # Retain outcomes from the demonstration itself. No extra evaluation worlds.
+        outcome = {key: episode.metrics[key] for key in OUTCOME_FIELDS}
         worlds.append(dict(world_seed=seed, action_seed=episode.action_seed,
                            condition=asdict(condition), initial_hash=episode.initial_hash,
                            initial_conditions=episode.metrics['initial_conditions'],
-                           decisions=episode.decisions))
+                           decisions=episode.decisions, outcome=outcome))
         records.extend(episode.transitions)
         indices.extend([i] * episode.decisions)
     result = Demonstrations(observations(records), torch.tensor([t.action for t in records]),
@@ -113,6 +121,10 @@ def frequencies(actions):
 def collect_dataset(output):
     output = new_output(output)
     metadata = dict(provenance=provenance(), teacher=TEACHER, actions=list(ACTIONS),
+                    generation=dict(seeds={s: list(SEEDS[s]) for s in DEMO_SPLITS},
+                                    conditions=[asdict(c) for c in CONDITIONS], horizon=100,
+                                    order='seed, condition, tick, agent', observation_dtype='float32',
+                                    action_seed='world_seed', retain_all_adult_decisions=True),
                     senses=list(SENSES), agents=['parent', 'pup'], splits={})
     inputs = {}
     for split in DEMO_SPLITS:
@@ -131,7 +143,8 @@ def collect_dataset(output):
     return metadata['dataset_sha256']
 
 
-def load_dataset(directory):
+def verify_dataset(directory, expected_sha256=None):
+    """Validate the full artifact identity without decoding any demonstration rows."""
     directory = Path(directory)
     meta = json.loads((directory/'dataset.json').read_text())
     identity = meta.pop('dataset_sha256')
@@ -139,13 +152,32 @@ def load_dataset(directory):
             or meta['senses'] != list(SENSES) or meta['actions'] != list(ACTIONS)
             or set(meta['splits']) != set(DEMO_SPLITS)):
         raise ValueError('dataset metadata mismatch')
+    if expected_sha256 is not None and identity != expected_sha256:
+        raise ValueError('dataset does not match the deployment checkpoint')
     check_provenance(meta['provenance'])
+    for split in DEMO_SPLITS:
+        if sha256(directory / f'{split}.npz') != meta['splits'][split]['sha256']:
+            raise ValueError('dataset checksum mismatch')
+    return identity, meta
+
+
+def training_observations(directory, expected_sha256):
+    """Offline coverage reference. Never decode labels or held-out observations."""
+    _, meta = verify_dataset(directory, expected_sha256)
+    with np.load(Path(directory)/'train.npz', allow_pickle=False) as archive:
+        x = torch.from_numpy(archive['x'])
+    if x.shape != (meta['splits']['train']['examples'], 12) or x.dtype != torch.float32:
+        raise ValueError('invalid coverage reference')
+    return x
+
+
+def load_dataset(directory):
+    directory = Path(directory)
+    identity, meta = verify_dataset(directory)
     splits = {}
     for split in DEMO_SPLITS:
         info = meta['splits'][split]
         path = directory / f'{split}.npz'
-        if sha256(path) != info['sha256']:
-            raise ValueError('dataset checksum mismatch')
         with np.load(path, allow_pickle=False) as archive:
             data = Demonstrations(**{k: torch.from_numpy(v) for k, v in archive.items()},
                                   worlds=info['worlds'])

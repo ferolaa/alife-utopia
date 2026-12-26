@@ -262,12 +262,16 @@ def test_fixed_schedule_and_deployment_cli(tiny, tmp_path, monkeypatch):
     initial, info = training.deployment_policy(run, untrained=True)
     assert state_hash(initial) == state_hash(Policy('original', 8)) and info['epoch'] == 0
     monkeypatch.setattr(training, 'load_dataset', lambda *a: pytest.fail('demos at deployment'))
+    # This fixture has no on-disk dataset. Supply only its synthetic coverage reference.
+    monkeypatch.setattr(evaluation, 'verify_dataset', lambda path, identity: (identity, {}))
+    monkeypatch.setattr(evaluation, 'training_observations', lambda path, identity: fit.x)
     restored = Trainer.restore(run/'epoch-40.pt', final, 'synthetic')
     with pytest.raises(ValueError, match='epoch'):
         restored.step(fit.x, fit.y)
     for role, mode in [('untrained', 'sampled'), ('final', 'greedy')]:
         out = tmp_path/role
-        main(['evaluate', '--run', str(run), '--out', str(out), '--policy', role, '--mode', mode])
+        main(['evaluate', '--run', str(run), '--out', str(out), '--policy', role, '--mode', mode,
+              '--data', 'synthetic'])
         report = json.loads((out/'evaluation.json').read_text())
         assert json.loads((out/'complete.json').read_text())['evaluation.json'] == artifacts.sha256(
             out/'evaluation.json')
@@ -343,7 +347,11 @@ def test_autonomous_actions_frozen_and_label_independent(tiny, mode, monkeypatch
     altered = evaluation.evaluate(policy, mode)
     for a, b in zip(raw['trials'], altered['trials'], strict=True):
         assert all(t['label'] == 5 for t in b['student_trace'])
-        assert [dict(t, label=5) for t in a['student_trace']] == b['student_trace']
+        for left, right in zip(a['student_trace'], b['student_trace'], strict=True):
+            # Only the label and statistics conditioned on that label can change.
+            for key in left.keys() - {'label', 'executed_agrees', 'argmax_agrees',
+                                      'teacher_action_probability'}:
+                assert left[key] == right[key]
         for key in ('independent', 'joint_survival', 'parent_feeds', 'care_ticks', 'action_counts'):
             assert a[key] == b[key]
 

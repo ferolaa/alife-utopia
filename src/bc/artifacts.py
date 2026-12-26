@@ -27,7 +27,7 @@ def provenance():
     sources = {f'src/{k}': v for k, v in info['source_sha256'].items()}
     for path in [*sorted((ROOT/'src/bc').glob('*.py')), ROOT/'experiments/behavioral_cloning.py']:
         sources[str(path.relative_to(ROOT))] = sha256(path)
-    return dict(info, source_sha256=sources, task=TASK_VERSION, schema='bc-1')
+    return dict(info, source_sha256=sources, task=TASK_VERSION, schema='bc-2')
 
 
 def check_provenance(saved):

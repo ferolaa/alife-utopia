@@ -5,11 +5,26 @@ import torch
 from torch import nn
 
 from v2.care_task import CareControl, CareTask, summarize_care
-from v2.models import Uniform
+from v2.models import Policy, Uniform
 from .artifacts import check_provenance, frozen, new_output, provenance, sha256, write_json
-from .data import TEACHER, observations, panel, rollout
+from .coverage import coverage, record_predictions
+from .data import TEACHER, observations, panel, rollout, training_observations, verify_dataset
 from .metrics import conflict_targets, diagnostics, overlap, rate
 from .training import deployment_policy
+
+
+class LogitRecorder(nn.Module):
+    """Pass through the original actor output without sampling or altering logits."""
+
+    def __init__(self, policy):
+        super().__init__()
+        self.policy = policy
+        self.batches = []
+
+    def forward(self, x):
+        logits = self.policy(x)
+        self.batches.append(logits.detach().clone())
+        return logits
 
 
 class Greedy(nn.Module):
@@ -151,51 +166,72 @@ def summarize(trials):
     return result
 
 
-def state_diagnostics(trials):
-    def tensors(name):
-        rows = [r for t in trials for r in t[name]]
+def state_diagnostics(trials, training_x=None):
+    def tensors(rows):
         return (torch.tensor([r['observation'] for r in rows], dtype=torch.float32),
                 torch.tensor([r['label'] for r in rows]), torch.tensor([r['action'] for r in rows]))
 
-    x, truth, actions = tensors('student_trace')
-    ref, y, predictions = tensors('teacher_trace')
+    student = [r for t in trials for r in t['student_trace']]
+    teacher = [r for t in trials for r in t['teacher_trace']]
+    x, truth, actions = tensors(student)
+    ref, y, predictions = tensors(teacher)
     mask, counts = overlap(ref, x)
-    return dict(student_overlap_with_diagnostic_teacher=counts,
-                student_states=diagnostics(truth, actions, conflict_targets(x), seen=mask),
-                teacher_states=diagnostics(y, predictions, conflict_targets(ref)))
+    result = dict(student_overlap_with_diagnostic_teacher=counts,
+                  diagnostic_teacher_coverage=coverage(ref, student),
+                  student_states=diagnostics(truth, actions, conflict_targets(x), seen=mask),
+                  teacher_states=diagnostics(y, predictions, conflict_targets(ref)))
+    if training_x is not None:
+        result['training_coverage'] = dict(student_states=coverage(training_x, student),
+                                           teacher_states=coverage(training_x, teacher))
+    return result
 
 
-def evaluate(policy, mode):
+def evaluate(policy, mode, *, training_reference=None):
     if mode not in ('greedy', 'sampled'):
         raise ValueError('invalid deployment mode')
     task = CareTask()
     worlds = panel('diagnostic')
     with frozen(policy) as before:
-        actor = Greedy(policy) if mode == 'greedy' else policy
+        recorder = LogitRecorder(policy) if isinstance(policy, Policy) else None
+        actor = recorder if recorder is not None else policy
+        if mode == 'greedy':
+            actor = Greedy(actor)
         # No demonstrations, teacher labels, or expert trajectories enter this loop.
         episodes = [rollout(task, actor, seed, condition) for seed, condition in worlds]
+        if recorder is not None:
+            student_batches, recorder.batches = recorder.batches, []
         teacher = CareControl(TEACHER).eval()
         trials = [trial(ep, rollout(task, teacher, seed, condition), actor)
                   for ep, (seed, condition) in zip(episodes, worlds, strict=True)]
+        if recorder is not None:
+            for name, batches in [('student_trace', student_batches), ('teacher_trace', recorder.batches)]:
+                record_predictions([r for t in trials for r in t[name]], torch.cat(batches))
+    # Decode training inputs only once both trajectory sets are complete.
+    training_x = training_observations(*training_reference) if training_reference is not None else None
     return dict(panel='diagnostic', mode=mode, policy_class=type(policy).__name__, policy_sha256=before,
-                expert=TEACHER, summary=summarize(trials), diagnostics=state_diagnostics(trials),
+                expert=TEACHER, summary=summarize(trials), diagnostics=state_diagnostics(trials, training_x),
                 trials=trials)
 
 
-def evaluate_run(output, role, run=None, mode=None):
+def evaluate_run(output, role, run=None, mode=None, dataset=None):
     metadata = {}
     if role in ('final', 'untrained'):
-        if run is None or mode not in ('greedy', 'sampled'):
-            raise ValueError('neural evaluation requires a run and a deployment mode')
+        if run is None or dataset is None or mode not in ('greedy', 'sampled'):
+            raise ValueError('neural evaluation requires a run, dataset and deployment mode')
         policy, metadata = deployment_policy(run, untrained=role == 'untrained')
     elif role in ('teacher', 'uniform') and run is None and mode is None:
         policy = Uniform() if role == 'uniform' else CareControl(TEACHER)
         mode = 'sampled'  # Teacher logits are a point mass.
     else:
         raise ValueError('teacher and uniform controls take neither run nor mode')
+    reference = None
+    if dataset is not None:
+        identity, _ = verify_dataset(dataset, metadata.get('dataset_sha256'))
+        reference = (dataset, identity)
+        metadata['coverage_dataset_sha256'] = identity
     output = new_output(output)
     source = provenance()
-    result = evaluate(policy, mode)
+    result = evaluate(policy, mode, training_reference=reference)
     check_provenance(source)
     path = output/'evaluation.json'
     write_json(path, dict(provenance=source, role=role, **metadata, **result))
