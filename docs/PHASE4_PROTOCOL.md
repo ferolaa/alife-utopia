@@ -1,0 +1,67 @@
+# Phase 4 · Balanced robustness protocol
+
+**Status**  Engineering review only. There is no authorization to screen scientific starts or execute any panel. The source proposal is Phase4-design.md with the SHA-256 in configs/phase4.json. The baseline is ferolaa/alife-utopia at d0a0db2c4aba28e2418e168ac43f55d46f5dbc94 on dlai-generalization-v4.
+
+## Fixed assignments
+
+One physical panel is one controller, transform and action stream on eight eligible bases with all eligible source conditions. The parent and adult offspring share that controller. IDs 0 through 7 pair the three methods within each architecture. Use all 48 interval-40 endpoints in greedy mode, the original observation-only forage_care controller and one uniform six-action control. The teacher reference is the teacher execution itself. There are no sampled neural deployments, intermediate checkpoints, screening rollouts or additional mechanism rollouts in this budget.
+
+| Arm | Bases | Rows per base | Rows per controller | Panels across 50 | Executions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A · native | 64 | 18 | 1,152 | 400 | 57,600 |
+| B1 · clockwise 90 degrees | 32 | 18 | 576 | 200 | 28,800 |
+| B2 · 180 degrees | 32 | 18 | 576 | 200 | 28,800 |
+| B3 · clockwise 270 degrees | 32 | 18 | 576 | 200 | 28,800 |
+| C1 · E 6 to 4 | 64 | 6 | 384 | 400 | 19,200 |
+| C2 · d 6 to 7 | 64 | 6 | 384 | 400 | 19,200 |
+| C3 · p 0 to 2 | 64 | 9 | 576 | 400 | 28,800 |
+| C4 · spread-one count 3 to 1 | 32 | 18 | 576 | 200 | 28,800 |
+| **Total** | | | **4,800** | **2,400** | **240,000** |
+
+B0 is exactly the 200 A panels on anchors (28,800 executions). C references are 96,000 logical family comparisons to the corresponding A rows, with overlapping baseline selections. C1, C2 and C3 each read their own slice from the 400 A panels. C4 reuses 200 complete spread-one A panels. No baseline replay. The 8 blocks contain respectively 350, 350, 400, 400, 200, 200, 250 and 250 panels.
+
+The plan command writes the exact ordered panel keys, 64 slots, source condition IDs, controller IDs, baseline pointers, candidate priority and source hashes. It performs zero world construction. The public plan contains **no realized geometry assignment**. After separate permission, the admission manifest binds slot IDs to actual seed IDs, including action seeds, legacy hashes, full physical hashes and a screening ledger. Keep that manifest private. Review and approve its digest separately.
+
+## Admission and leakage controls
+
+- Exclude every world outside the approved pool 9,003,000 through 9,003,999 before initialization. In particular exclude 4,000,000 through 4,999,999 without exceptions. Technical fixtures exclusively use 9,000,300 through 9,000,999. No public command accepts a world seed.
+- Training 9,002,000–9,002,015, held-out 9,004,000–9,004,005, additions 9,008,000–9,008,063 and diagnostics 9,006,000–9,006,007 are historical references only. Use the entire preserved identity registry for those 94 layouts × 18 conditions. The four matched expert blocks are the shared collection starts. Require the original demonstration identity, both NPZ hashes, both closed journal SHA-256 values, both receipt heads, the original 1,913-record prefix, registered source hashes and all endpoint references. No held-out labels enter the evaluation worker.
+- The historical manifest pins the original commit. Compare the unchanged historical source hashes and runtime against that manifest. The new source hashes and protocol are independently bound into the plan. A later preservation commit can change Git HEAD without changing the legacy bytes. Loading an endpoint checks the strict tensor specification, dataset, aggregate, interval, budget, policy and optimizer-state hashes, order and generator fingerprints. Only a frozen policy is constructed. Never resume training.
+- Traverse IDs by SHA-256 of ASCII P4-v1/ followed by the decimal seed, then ID. Reserve one anchor per bearing × side × boundary × spread before filling the second slot in each stratum. Admit only if every scheduled spatial view passes the absolute historical and cross-base collision test. Intentional within-base reuse across matched conditions is essential. Dates, rewards, labels, actions and outcomes play no role. Stop on any quota shortfall or insufficient aligned spread-one variation. Never expand the pool after looking at outcomes.
+- Before issuing an admission receipt, replay the ordered ledger from the original exclusions. A filled stratum or pass gives `quota`. An open stratum with any scheduled spatial intersection gives `collision`. Every other candidate must occupy the earliest available matching slot. Only accepted anchors are removed from the second pass. A rotation-only collision can therefore leave a candidate eligible as a native base. Verify all accepted identities from fresh metadata. Once independently approved, bind later reads to the exact admission digest and repeat structural checks without screening candidates again.
+- The exact spatial projection retains side, boundary, spread, positions of both roles, feeder, food and nest. It ignores seed, energy, lifespan and RNG. Full identity adds realized configuration, role links, nest claims, age, energy, lifespan, dependency clock and RNG state. Archive the per-start legacy fingerprint as well. The strongest novelty claim concerns accessible supplied-care records. Earlier data without comparable metadata and equivalent local observations cannot be ruled out.
+- The design is conditional on balance and screening. Count absolute, aligned relative and quarter-turn identities. Report selection sensitivity for anchor versus native-only slots. Short effective trajectories can make wall clearances irrelevant. Three translated or rotated layouts can have identical responses. Report repetitions without deleting observations.
+
+## Native clock and transforms
+
+In A use the exact existing 18-condition product d in {4,6,8}, E in {6,12,20}, p in {0,4}. B rotates every physical position by (L−1−y,x) repeatedly, including occupied nests, agent nest references, all food and feeder locations. Rebuild caches before sensing. C1 edits only initial energy, C2 translates the complete feeder and patch, C3 moves the parent along the same bearing, C4 keeps the existing edge item and changes the configured count. Unlimited immediate replenishment remains active. No change to vision, energy costs, action order, neglect, maturity, reproduction prohibition, reward or horizon.
+
+Pair initial environment RNG states after setup. Use the native seed in a separate local action generator for every paired view. Raw policy logits precede first-index argmax. Native action-dependent respawns need not rotate pathwise. The instructor policy favors horizontal component ties and can explore east under low energy. Native nearest-food scan order, ties, half-grid displacements and greedy ties can be asymmetric. Offline rotation probes compare aligned softmax distributions and argmax on common teacher observations. They never enter the coverage ledger. Closed-loop east-minus-other and range contrasts include all four views with one underlying cluster, teacher contrasts and spread breakouts.
+
+Commit the raw panel first. Only the offline scoring stage reads a teacher trajectory and labels. Training reference sets are reconstructed from admitted observations during analysis. The diagnostic worker never uses a teacher action to correct a student action. Categorical uniform and teacher actions use the native collector. Only neural policies receive raw-logit and common-input predictive statistics.
+
+## Outcomes, inference and interpretation
+
+- Joint success requires independence and both members alive at completed tick 100. Count every assigned family, including absorbing failures. Parent death on the maturation action is posthumous independence if the pup survives. Record alive-parent independence and later loss separately. Pup survival necessarily coincides with independence in this task because the 41 adult actions cannot exhaust initial energy 18. The implementation checks this constraint.
+- Parent exposure includes the fatal decision. Feeding is a successful automatic take, distinct from effective energy received at the cap. Through-60 includes the transition action at zero-based 59. Exposure after 60 includes every parent still alive, with family fates available to condition on independence separately. Dependent attendance is over actual care opportunities. An attended tick reduces outstanding neglect debt by one to a floor of zero. Death requires debt above 25. Keep zero denominators undefined.
+- First parent disagreement at index t below 90 starts ten ticks of follow-up. Three consecutive parent matches in t+1 through t+10 recover. Death before that streak fails. The fatal action can complete the streak. Report late disagreements, never-disagreements and eligible counts. Recovery and survival are distinct.
+- H1 compares original DAgger minus original matched BC on A. H2 compares deep DAgger minus deep matched BC on C1. Average conditions within each base, bases within stratum, then strata and eight IDs equally. Balance makes the complete-panel mean identical. Show risks, counts, paired fate transitions, gains/losses, eight effects and means in percentage points. Two-sided absolute-mean sign flips enumerate 256 vectors on exact integer counts with ties included. Apply Holm over H1 and H2 only at .05. These tests assume independent, sign-symmetric differences conditional on the layouts.
+- Draw 20,000 resamples with PCG64 seed 417031 in ID, within-stratum layout, then rotation-group order. Report unadjusted 95% percentile intervals for ID, base and crossed draws, using shared weights. Keep C references matched. For rotations resample the 32 complete groups within native bearing because each full stratum has only one anchor. Report the stratified SE for the fixed cohort. Two samples per stratum allow little precision. The anchor admission restriction can violate within-stratum exchangeability. Sensitivity estimates omit individual bases, bearings and IDs and reweight relative classes equally.
+- Secondary estimates include matched versus fixed BC, DAgger versus fixed BC, architecture and gap interactions, all C changes from their own native subsets, orientation, coverage and held-out prediction. The deep C1 result alone cannot establish increased robustness. Examine the gap change from energy 6. Show all, including saturation flags at or below 5% and at or above 95%. Withhold conclusions on incomplete schedules and report adversarial bounds.
+- Exploratory temporal associations include family-level feeding, care debt, first errors, error streaks, role and horizon exposure, confidence, novelty and recovery. Exposure is selected by survival. Absolute accounting differences do not establish causal mediation. The original and deep networks differ in width, depth and parameter count. Eight shared training IDs, one demonstration corpus, a deterministic teacher and a single supplied pup constrain generalization.
+- For coverage use all 48 bytes of each float32 input including signed zero. Separate original, current training and evaluation-teacher references. State identities and counterfactual probes remain separate. Report both decision and unique-state means per controller and equal-model averages. Held-out prediction uses the saved interval-40 held-out score, cell-specific ranks and leave-one-ID-out prediction across six cells. The exploratory slope is an offline diagnostic. No neural weights are changed.
+
+### Matched coverage denominators
+
+Apply the same partitions to each physical arm and each matched A subset. Select native family keys by E = 6 for C1_A, d = 6 for C2_A, p = 0 for C3_A and spread = 1 for C4_A. This yields 384, 384, 576 and 576 families per controller. A family can belong to several subsets. Restrict teacher inputs and autonomous visits separately by slot and native condition. Each trace keeps its own decision count. Construct the evaluation-teacher reference from the selected teacher observations across that view, excluding all other conditions and slots. Compute every complement within the selected trace.
+
+| Trace | Controllers | Applicable subsets |
+| --- | --- | --- |
+| Autonomous | All 50 | All visits, original training seen and unseen, evaluation-teacher seen and unseen |
+| Autonomous | 48 neural endpoints | Also model training seen and unseen |
+| Common teacher inputs | 48 neural endpoints | All visits, original training seen and unseen, model training seen and unseen |
+| Common teacher inputs | Matched BC and DAgger endpoints | Also both, DAgger only, matched BC only and neither using the same architecture and initialization ID |
+
+Training support and teacher overlap can intersect. The four paired aggregate categories are mutually exclusive and exhaust the common inputs. Common inputs have no teacher self-overlap partition. Compute unique weighting by averaging repeated decisions within each exact identity before averaging identities. Direction errors and teacher movement denominators remain unweighted counts on teacher actions 1 through 4. Keep empty strata, zero counts and null rates. Equal-model means exclude undefined estimates and expose the number of contributing models.
+
+See PHASE4_OPERATIONS.md for custody, commands, storage and the output dictionary.
